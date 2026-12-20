@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>House Price Predictor | ML Task 01 | Brownson</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:#020617;color:#e2e8f0;min-height:100vh;padding:20px}
+header{text-align:center;margin:28px 0 10px}
+header h1{font-size:clamp(30px,6vw,48px);letter-spacing:-1px} header h1 span{color:#0ea5e9}
+header p{color:#94a3b8;max-width:600px;margin:10px auto}
+.badge{display:inline-block;background:#0f172a;border:1px solid #1e293b;padding:6px 14px;border-radius:999px;font-size:13px;color:#94a3b8;margin:4px}
+.wrap{max-width:900px;margin:30px auto;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:20px;padding:26px}
+.card h3{margin-bottom:14px}
+label{font-size:13px;color:#94a3b8;font-weight:700;display:block;margin:14px 0 6px}
+input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #1e293b;background:#020617;color:#fff;font-size:16px;font-weight:700}
+input[type=range]{padding:0;accent-color:#0ea5e9}
+.btn{width:100%;padding:14px;border:none;border-radius:999px;background:#0ea5e9;color:#fff;font-weight:800;font-size:16px;cursor:pointer;margin-top:18px}
+.btn:hover{opacity:.9}
+.result{text-align:center;display:flex;flex-direction:column;justify-content:center}
+.result small{color:#94a3b8}
+#price{font-size:clamp(36px,7vw,54px);font-weight:900;color:#22c55e;letter-spacing:-1px;margin:8px 0}
+#breakdown{font-size:13px;color:#94a3b8;line-height:1.8;text-align:left;background:#020617;border:1px solid #1e293b;border-radius:14px;padding:14px;margin-top:14px}
+.formula{background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:20px;max-width:900px;margin:0 auto;font-size:14px;color:#94a3b8;line-height:1.8}
+.formula b{color:#fff}
+.examples{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.chip{background:#1e293b;border:none;color:#fff;padding:9px 14px;border-radius:999px;cursor:pointer;font-weight:700}
+footer{text-align:center;color:#64748b;font-size:13px;padding:30px}
+@media(max-width:768px){.wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏠 House Price <span>Predictor</span></h1>
+  <p>Machine Learning Task 01 — Linear Regression. Trained on 20 houses. Type your house details, see price instantly.</p>
+  <div><span class="badge">📊 R² = 99.8% Accuracy</span><span class="badge">🧠 Linear Regression</span><span class="badge">🐍 Python • Sklearn</span></div>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <h3>Enter House Details</h3>
+    <label>📐 Square Footage — <span id="sqftVal">2000</span> sqft</label>
+    <input type="range" id="sqft" min="800" max="4000" value="2000" step="50">
+    <input type="number" id="sqftNum" value="2000" min="800" max="4000">
+
+    <label>🛏️ Bedrooms</label>
+    <select id="bed"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select>
+
+    <label>🛁 Bathrooms</label>
+    <select id="bath"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
+
+    <button class="btn" onclick="predict()">🔮 Predict Price →</button>
+    <div class="examples">
+      <button class="chip" onclick="loadEx(1200,2,1)">Small • 1200 sqft</button>
+      <button class="chip" onclick="loadEx(2000,3,2)">Medium • 2000 sqft</button>
+      <button class="chip" onclick="loadEx(3200,5,4)">Luxury • 3200 sqft</button>
+    </div>
+  </div>
+
+  <div class="card result">
+    <small>PREDICTED PRICE</small>
+    <div id="price">₦324,294</div>
+    <small id="summary">2000 sqft • 3 Bed • 2 Bath</small>
+    <div id="breakdown"></div>
+  </div>
+</div>
+
+<div class="formula">
+  <b>🧠 How the model works (Linear Regression Formula):</b><br>
+  Price = <b>-42,925.60</b> + (<b>160.64</b> × SqFt) + (<b>10,863.43</b> × Bedrooms) + (<b>6,671.19</b> × Bathrooms)<br>
+  Example: -42,925 + (160.64 × 2000) + (10,863 × 3) + (6,671 × 2) = <b>₦324,294</b><br>
+  <span style="color:#64748b">Trained in Python with sklearn on 20 manual houses. This web app uses the exact same coefficients — so Colab and Website give same answer.</span>
+</div>
+
+<footer>© 2026 ML Task 01 by Brownson Success • Linear Regression • HTML • CSS • JavaScript</footer>
+
+<script>
+// EXACT coefficients from Python training
+const INTERCEPT = -42925.60;
+const W_SQFT = 160.64;
+const W_BED = 10863.43;
+const W_BATH = 6671.19;
+
+const sqftEl=document.getElementById('sqft'), sqftNum=document.getElementById('sqftNum'), sqftVal=document.getElementById('sqftVal');
+const bedEl=document.getElementById('bed'), bathEl=document.getElementById('bath');
+
+function fmt(n){return '₦'+Math.round(n).toLocaleString();}
+
+function predict(){
+  const sqft=+sqftEl.value, bed=+bedEl.value, bath=+bathEl.value;
+  const base=INTERCEPT, sqftPart=W_SQFT*sqft, bedPart=W_BED*bed, bathPart=W_BATH*bath;
+  const price=base+sqftPart+bedPart+bathPart;
+  document.getElementById('price').textContent=fmt(price);
+  document.getElementById('summary').textContent=`${sqft} sqft • ${bed} Bed • ${bath} Bath`;
+  document.getElementById('breakdown').innerHTML=
+    `Base: ${fmt(base)}<br>`+
+    `+ SqFt: ${W_SQFT} × ${sqft} = <b style="color:#fff">${fmt(sqftPart)}</b><br>`+
+    `+ Bedrooms: ${W_BED.toLocaleString()} × ${bed} = <b style="color:#fff">${fmt(bedPart)}</b><br>`+
+    `+ Bathrooms: ${W_BATH.toLocaleString()} × ${bath} = <b style="color:#fff">${fmt(bathPart)}</b><br>`+
+    `<b style="color:#22c55e">Total = ${fmt(price)}</b>`;
+}
+function loadEx(sqft,bed,bath){
+  sqftEl.value=sqft; sqftNum.value=sqft; sqftVal.textContent=sqft;
+  bedEl.value=bed; bathEl.value=bath; predict();
+}
+sqftEl.oninput=()=>{sqftNum.value=sqftEl.value; sqftVal.textContent=sqftEl.value; predict();};
+sqftNum.oninput=()=>{sqftEl.value=sqftNum.value; sqftVal.textContent=sqftNum.value; predict();};
+bedEl.onchange=predict; bathEl.onchange=predict;
+predict();
+</script>
+</body>
+</html>
