@@ -17,7 +17,6 @@ label{font-size:13px;color:#94a3b8;font-weight:700;display:block;margin:14px 0 6
 input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #1e293b;background:#020617;color:#fff;font-size:16px;font-weight:700}
 input[type=range]{padding:0;accent-color:#0ea5e9}
 .btn{width:100%;padding:14px;border:none;border-radius:999px;background:#0ea5e9;color:#fff;font-weight:800;font-size:16px;cursor:pointer;margin-top:18px}
-.btn:hover{opacity:.9}
 .result{text-align:center;display:flex;flex-direction:column;justify-content:center}
 .result small{color:#94a3b8}
 #price{font-size:clamp(36px,7vw,54px);font-weight:900;color:#22c55e;letter-spacing:-1px;margin:8px 0}
@@ -34,7 +33,7 @@ footer{text-align:center;color:#64748b;font-size:13px;padding:30px}
 <header>
   <h1>🏠 House Price <span>Predictor</span></h1>
   <p>Machine Learning Task 01 — Linear Regression. Trained on 20 houses. Type your house details, see price instantly.</p>
-  <div><span class="badge">📊 R² = 99.8% Accuracy</span><span class="badge">🧠 Linear Regression</span><span class="badge">🐍 Python • Sklearn</span></div>
+  <div><span class="badge">📊 R² = 99.7% Accuracy</span><span class="badge">🧠 Linear Regression</span><span class="badge">🐍 Python • Sklearn</span></div>
 </header>
 
 <div class="wrap">
@@ -43,13 +42,10 @@ footer{text-align:center;color:#64748b;font-size:13px;padding:30px}
     <label>📐 Square Footage — <span id="sqftVal">2000</span> sqft</label>
     <input type="range" id="sqft" min="800" max="4000" value="2000" step="50">
     <input type="number" id="sqftNum" value="2000" min="800" max="4000">
-
     <label>🛏️ Bedrooms</label>
     <select id="bed"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select>
-
     <label>🛁 Bathrooms</label>
     <select id="bath"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
-
     <button class="btn" onclick="predict()">🔮 Predict Price →</button>
     <div class="examples">
       <button class="chip" onclick="loadEx(1200,2,1)">Small • 1200 sqft</button>
@@ -60,33 +56,31 @@ footer{text-align:center;color:#64748b;font-size:13px;padding:30px}
 
   <div class="card result">
     <small>PREDICTED PRICE</small>
-    <div id="price">₦324,294</div>
+    <div id="price">₦321,565</div>
     <small id="summary">2000 sqft • 3 Bed • 2 Bath</small>
     <div id="breakdown"></div>
   </div>
 </div>
 
 <div class="formula">
-  <b>🧠 How the model works (Linear Regression Formula):</b><br>
-  Price = <b>-42,925.60</b> + (<b>160.64</b> × SqFt) + (<b>10,863.43</b> × Bedrooms) + (<b>6,671.19</b> × Bathrooms)<br>
-  Example: -42,925 + (160.64 × 2000) + (10,863 × 3) + (6,671 × 2) = <b>₦324,294</b><br>
-  <span style="color:#64748b">Trained in Python with sklearn on 20 manual houses. This web app uses the exact same coefficients — so Colab and Website give same answer.</span>
+  <b>🧠 How the model works (Linear Regression Formula — From My Colab Training):</b><br>
+  Price = <b>-39,164.83</b> + (<b>150.54</b> × SqFt) + (<b>16,093.38</b> × Bedrooms) + (<b>5,684.90</b> × Bathrooms)<br>
+  Example: -39,164.83 + (150.54 × 2000) + (16,093.38 × 3) + (5,684.90 × 2) = <b>₦321,565</b><br>
+  <span style="color:#64748b">Trained in Python with sklearn on 20 manual houses (80% train / 20% test). This web app uses the exact same coefficients — so Colab and Website give same answer.</span>
 </div>
 
 <footer>© 2026 ML Task 01 by Brownson Success • Linear Regression • HTML • CSS • JavaScript</footer>
 
 <script>
-// EXACT coefficients from Python training
-const INTERCEPT = -42925.60;
-const W_SQFT = 160.64;
-const W_BED = 10863.43;
-const W_BATH = 6671.19;
+// EXACT coefficients from YOUR Colab training (Train/Test Split, random_state=42)
+const INTERCEPT = -39164.83;
+const W_SQFT = 150.54;
+const W_BED = 16093.38;
+const W_BATH = 5684.90;
 
 const sqftEl=document.getElementById('sqft'), sqftNum=document.getElementById('sqftNum'), sqftVal=document.getElementById('sqftVal');
 const bedEl=document.getElementById('bed'), bathEl=document.getElementById('bath');
-
 function fmt(n){return '₦'+Math.round(n).toLocaleString();}
-
 function predict(){
   const sqft=+sqftEl.value, bed=+bedEl.value, bath=+bathEl.value;
   const base=INTERCEPT, sqftPart=W_SQFT*sqft, bedPart=W_BED*bed, bathPart=W_BATH*bath;
@@ -100,10 +94,7 @@ function predict(){
     `+ Bathrooms: ${W_BATH.toLocaleString()} × ${bath} = <b style="color:#fff">${fmt(bathPart)}</b><br>`+
     `<b style="color:#22c55e">Total = ${fmt(price)}</b>`;
 }
-function loadEx(sqft,bed,bath){
-  sqftEl.value=sqft; sqftNum.value=sqft; sqftVal.textContent=sqft;
-  bedEl.value=bed; bathEl.value=bath; predict();
-}
+function loadEx(sqft,bed,bath){ sqftEl.value=sqft; sqftNum.value=sqft; sqftVal.textContent=sqft; bedEl.value=bed; bathEl.value=bath; predict(); }
 sqftEl.oninput=()=>{sqftNum.value=sqftEl.value; sqftVal.textContent=sqftEl.value; predict();};
 sqftNum.oninput=()=>{sqftEl.value=sqftNum.value; sqftVal.textContent=sqftNum.value; predict();};
 bedEl.onchange=predict; bathEl.onchange=predict;
